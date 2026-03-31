@@ -1,0 +1,2707 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>食光 (Shimmer) - AI 烹饪助手</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+            background: #F5F5F5;
+            overflow: hidden;
+        }
+
+        html, body, #root {
+            height: 100%;
+            width: 100%;
+        }
+
+        #root {
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+        }
+
+        .app-container {
+            width: 390px;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            background: #F5F5F5;
+            overflow: hidden;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+        }
+
+        .page-container {
+            flex: 1;
+            overflow-y: auto;
+            overflow-x: hidden;
+            position: relative;
+            background: linear-gradient(135deg, #FFF5F5 0%, #FFF0ED 50%, #FFFAF5 100%);
+            animation: fadeIn 0.3s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .page-content {
+            width: 100%;
+            padding: 0;
+        }
+
+        /* ===== Login Page ===== */
+        .login-page {
+            background: linear-gradient(135deg, #FFF5F5 0%, #FFF0ED 50%, #FFFAF5 100%);
+            min-height: 100vh;
+            padding: 24px 0;
+            overflow-y: auto;
+            padding-bottom: 24px;
+        }
+
+        .login-header {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .login-title {
+            color: #C0392B;
+            font-size: 24px;
+            font-weight: 700;
+            margin-top: 16px;
+        }
+
+        .login-hero {
+            width: 326px;
+            height: 192px;
+            margin: 0 auto 24px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #FFB74D 0%, #FF8A65 50%, #FF7043 100%);
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 4px 16px rgba(192, 57, 43, 0.15);
+        }
+
+        .login-hero::before {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background-image:
+                radial-gradient(circle at 20% 30%, rgba(255,255,255,0.3) 0%, transparent 50%),
+                radial-gradient(circle at 80% 70%, rgba(255,255,255,0.2) 0%, transparent 50%);
+        }
+
+        .login-hero-badge {
+            position: absolute;
+            bottom: 12px;
+            left: 12px;
+            background: white;
+            padding: 6px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+            color: #C0392B;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .login-welcome {
+            text-align: center;
+            margin-bottom: 8px;
+        }
+
+        .login-welcome-title {
+            font-size: 32px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .login-welcome-text {
+            font-size: 14px;
+            color: #666;
+        }
+
+        .login-form {
+            margin: 32px 32px 0;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 14px;
+            font-weight: 500;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .form-input-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .form-input {
+            width: 100%;
+            height: 56px;
+            border: 1px solid #E0E0E0;
+            border-radius: 12px;
+            font-size: 14px;
+            padding-left: 40px;
+            padding-right: 12px;
+            font-family: inherit;
+            color: #333;
+            background: white;
+        }
+
+        .form-input::placeholder {
+            color: #999;
+        }
+
+        .form-input-icon {
+            position: absolute;
+            left: 12px;
+            width: 20px;
+            height: 20px;
+            color: #999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .verify-code-wrapper {
+            display: flex;
+            gap: 8px;
+        }
+
+        .verify-code-wrapper .form-input {
+            flex: 1;
+        }
+
+        .verify-code-btn {
+            height: 56px;
+            padding: 0 12px;
+            background: white;
+            border: 1px solid #E0E0E0;
+            border-radius: 12px;
+            font-size: 12px;
+            color: #999;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.3s ease;
+            font-family: inherit;
+            font-weight: 600;
+        }
+
+        .verify-code-btn:hover {
+            border-color: #C0392B;
+            color: #C0392B;
+        }
+
+        .login-btn {
+            width: 100%;
+            height: 68px;
+            background: linear-gradient(135deg, #E74C3C 0%, #C0392B 100%);
+            border: none;
+            border-radius: 16px;
+            color: white;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 6px 20px rgba(192, 57, 43, 0.3);
+            transition: transform 0.2s ease;
+            margin-top: 24px;
+            font-family: inherit;
+        }
+
+        .login-btn:active {
+            transform: translateY(2px);
+        }
+
+        .login-divider {
+            display: flex;
+            align-items: center;
+            margin: 24px 32px;
+            gap: 12px;
+        }
+
+        .login-divider::before,
+        .login-divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: #E0E0E0;
+        }
+
+        .login-divider-text {
+            font-size: 14px;
+            color: #999;
+        }
+
+        .social-buttons {
+            display: flex;
+            gap: 16px;
+            margin: 24px 32px;
+            justify-content: center;
+        }
+
+        .social-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            border: none;
+            background: none;
+            font-family: inherit;
+        }
+
+        .social-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 20px;
+        }
+
+        .social-wechat .social-icon {
+            background: #09B981;
+        }
+
+        .social-weibo .social-icon {
+            background: #FF6B6B;
+        }
+
+        .social-email .social-icon {
+            background: #C0392B;
+        }
+
+        .social-label {
+            font-size: 12px;
+            color: #666;
+        }
+
+        .login-footer {
+            text-align: center;
+            margin-top: 32px;
+            font-size: 14px;
+            color: #999;
+        }
+
+        .login-signup {
+            color: #C0392B;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .login-policy {
+            font-size: 12px;
+            color: #999;
+            margin-top: 16px;
+            padding: 0 32px;
+        }
+
+        /* ===== Home Page ===== */
+        .home-page {
+            padding: 0;
+            padding-bottom: 100px;
+            min-height: 100vh;
+        }
+
+        .home-header {
+            padding: 16px 16px 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            background: white;
+        }
+
+        .home-header-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .home-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #FFB74D 0%, #FF8A65 100%);
+            flex-shrink: 0;
+        }
+
+        .home-header-text {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .home-header-date {
+            font-size: 12px;
+            color: #999;
+        }
+
+        .home-header-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .home-header-btn {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            border: none;
+            background: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        }
+
+        .calendar-strip {
+            display: flex;
+            gap: 8px;
+            padding: 16px;
+            overflow-x: auto;
+            scroll-behavior: smooth;
+            background: white;
+        }
+
+        .calendar-strip::-webkit-scrollbar {
+            height: 0;
+        }
+
+        .day-pill {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            padding: 8px 12px;
+            border-radius: 16px;
+            background: white;
+            border: 1px solid #F0F0F0;
+            min-width: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+        }
+
+        .day-pill.active {
+            background: #C0392B;
+            color: white;
+            border: none;
+        }
+
+        .day-label {
+            font-size: 11px;
+            font-weight: 500;
+            color: #999;
+        }
+
+        .day-pill.active .day-label {
+            color: white;
+        }
+
+        .day-number {
+            font-size: 16px;
+            font-weight: 700;
+        }
+
+        .day-pill.active .day-number {
+            color: white;
+        }
+
+        .day-dot {
+            width: 4px;
+            height: 4px;
+            border-radius: 50%;
+            background: #C0392B;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .day-pill.has-meal .day-dot {
+            opacity: 1;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 32px 24px;
+            margin: 24px 24px;
+        }
+
+        .empty-state-decoration {
+            position: relative;
+            height: 200px;
+            margin-bottom: 24px;
+        }
+
+        .empty-decoration-blur {
+            position: absolute;
+            width: 128px;
+            height: 128px;
+            border-radius: 50%;
+            background: #C0392B;
+            opacity: 0.08;
+            filter: blur(32px);
+        }
+
+        .empty-decoration-blur:nth-child(1) {
+            top: 0;
+            right: 0;
+        }
+
+        .empty-decoration-blur:nth-child(2) {
+            bottom: 0;
+            left: 0;
+        }
+
+        .plate-container {
+            position: relative;
+            width: 192px;
+            height: 192px;
+            margin: 0 auto;
+            border: 2px dashed #E0E0E0;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .plate-illustration {
+            width: 120px;
+            height: 120px;
+            background: linear-gradient(135deg, #F5F5F5 0%, #ECECEC 100%);
+            border-radius: 50%;
+            opacity: 0.7;
+        }
+
+        .plate-close-btn {
+            position: absolute;
+            bottom: -8px;
+            right: -8px;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #C0392B;
+            color: white;
+            border: none;
+            font-size: 20px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 8px rgba(192, 57, 43, 0.3);
+        }
+
+        .empty-state-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .empty-state-text {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 24px;
+        }
+
+        .empty-state-buttons {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+        }
+
+        .btn-outlined {
+            flex: 1;
+            max-width: 125px;
+            height: 84px;
+            border: 2px solid #E0E0E0;
+            background: white;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #333;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+
+        .btn-outlined:hover {
+            border-color: #C0392B;
+            color: #C0392B;
+        }
+
+        .btn-filled-red {
+            flex: 1;
+            max-width: 129px;
+            height: 84px;
+            background: linear-gradient(135deg, #E74C3C 0%, #C0392B 100%);
+            border: none;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+            color: white;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 6px 20px rgba(192, 57, 43, 0.3);
+            transition: transform 0.2s ease;
+            font-family: inherit;
+        }
+
+        .btn-filled-red:active {
+            transform: translateY(2px);
+        }
+
+        .quick-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            padding: 0 24px;
+            margin-bottom: 16px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 16px;
+            padding: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+        }
+
+        .stat-label {
+            font-size: 14px;
+            color: #666;
+        }
+
+        .stepper {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .stepper-btn {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            border: 1px solid #E0E0E0;
+            background: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            color: #999;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            font-family: inherit;
+        }
+
+        .stepper-btn:hover {
+            border-color: #C0392B;
+            color: #C0392B;
+        }
+
+        .stepper-value {
+            min-width: 24px;
+            text-align: center;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .shopping-shortcut {
+            margin: 0 24px 24px;
+            background: white;
+            border-radius: 16px;
+            padding: 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: none;
+        }
+
+        .shopping-shortcut:hover {
+            transform: translateY(-2px);
+        }
+
+        .shopping-icon {
+            width: 40px;
+            height: 40px;
+            background: #FFF0ED;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #C0392B;
+            font-size: 20px;
+            flex-shrink: 0;
+        }
+
+        .shopping-content {
+            flex: 1;
+        }
+
+        .shopping-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 4px;
+        }
+
+        .shopping-desc {
+            font-size: 12px;
+            color: #999;
+        }
+
+        .shopping-arrow {
+            color: #999;
+            font-size: 16px;
+        }
+
+        /* ===== Recipe Detail Page ===== */
+        .recipe-detail-page {
+            padding: 0;
+            padding-bottom: 100px;
+            min-height: 100vh;
+        }
+
+        .recipe-hero {
+            width: 100%;
+            height: 400px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .recipe-image {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #FFB74D 0%, #FF8A65 50%, #FF7043 100%);
+            position: relative;
+        }
+
+        .recipe-image::before {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background-image:
+                radial-gradient(circle at 30% 30%, rgba(255,255,255,0.2) 0%, transparent 50%),
+                radial-gradient(circle at 70% 70%, rgba(255,255,255,0.1) 0%, transparent 50%);
+        }
+
+        .recipe-buttons {
+            position: absolute;
+            top: 16px;
+            left: 16px;
+            right: 16px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .recipe-btn-circle {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: white;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.15);
+            transition: all 0.3s ease;
+            color: #333;
+        }
+
+        .recipe-btn-circle:hover {
+            transform: scale(1.1);
+        }
+
+        .recipe-tags {
+            position: absolute;
+            bottom: 16px;
+            left: 16px;
+            right: 16px;
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .recipe-tag {
+            font-size: 12px;
+            font-weight: 600;
+            padding: 6px 12px;
+            border-radius: 12px;
+            background: rgba(255,255,255,0.9);
+            color: #333;
+            backdrop-filter: blur(10px);
+        }
+
+        .recipe-tag.green {
+            background: #10B981;
+            color: white;
+        }
+
+        .recipe-title-section {
+            padding: 20px 16px;
+            background: white;
+        }
+
+        .recipe-title {
+            font-size: 28px;
+            font-weight: 700;
+            color: #333;
+        }
+
+        .recipe-info-bar {
+            display: flex;
+            justify-content: space-around;
+            padding: 16px;
+            background: white;
+            border-bottom: 1px solid #F0F0F0;
+        }
+
+        .recipe-info-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            font-size: 12px;
+            color: #666;
+        }
+
+        .recipe-info-value {
+            font-size: 14px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .recipe-serving {
+            padding: 16px;
+            background: white;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-bottom: 1px solid #F0F0F0;
+        }
+
+        .recipe-serving-icon {
+            width: 32px;
+            height: 32px;
+            background: #FFF0ED;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #C0392B;
+            flex-shrink: 0;
+        }
+
+        .recipe-serving-label {
+            font-size: 14px;
+            font-weight: 600;
+            color: #333;
+            flex: 1;
+        }
+
+        .recipe-tabs {
+            display: flex;
+            padding: 0 16px;
+            background: white;
+            border-bottom: 1px solid #F0F0F0;
+            gap: 24px;
+        }
+
+        .recipe-tab {
+            padding: 12px 0;
+            border: none;
+            background: none;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            color: #999;
+            border-bottom: 3px solid transparent;
+            position: relative;
+            font-family: inherit;
+        }
+
+        .recipe-tab.active {
+            color: #C0392B;
+            border-bottom-color: #C0392B;
+        }
+
+        .recipe-ingredients {
+            padding: 16px;
+            background: white;
+            margin-bottom: 12px;
+        }
+
+        .ingredients-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .ingredients-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #333;
+        }
+
+        .adjust-btn {
+            font-size: 12px;
+            color: #C0392B;
+            background: #FFF0ED;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-family: inherit;
+        }
+
+        .ingredient-group {
+            margin-bottom: 16px;
+        }
+
+        .ingredient-group-title {
+            font-size: 12px;
+            font-weight: 700;
+            color: #999;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+
+        .ingredient-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            background: #FAFAFA;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .ingredient-item.alt {
+            background: white;
+            border: 1px solid #F0F0F0;
+        }
+
+        .ingredient-name {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #333;
+            flex: 1;
+        }
+
+        .ingredient-qty {
+            color: #666;
+            font-weight: 600;
+        }
+
+        .recipe-steps {
+            padding: 16px;
+            background: white;
+        }
+
+        .recipe-steps-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 16px;
+        }
+
+        .recipe-step {
+            margin-bottom: 20px;
+            display: flex;
+            gap: 12px;
+        }
+
+        .step-number {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: #C0392B;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 14px;
+            flex-shrink: 0;
+        }
+
+        .step-content {
+            flex: 1;
+        }
+
+        .step-text {
+            font-size: 14px;
+            color: #333;
+            margin-bottom: 8px;
+            line-height: 1.5;
+        }
+
+        .step-timer {
+            display: inline-block;
+            font-size: 12px;
+            background: #FFF0ED;
+            color: #C0392B;
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-weight: 600;
+        }
+
+        .step-tip {
+            background: #FFFACD;
+            border-left: 3px solid #FFB74D;
+            padding: 8px 12px;
+            border-radius: 4px;
+            font-size: 12px;
+            color: #333;
+            margin-top: 8px;
+        }
+
+        .recipe-bottom-actions {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            max-width: 390px;
+            margin: 0 auto;
+            display: flex;
+            gap: 12px;
+            padding: 12px 16px;
+            background: white;
+            border-top: 1px solid #F0F0F0;
+            height: 68px;
+            align-items: center;
+        }
+
+        .btn-outlined-small {
+            flex: 1;
+            height: 44px;
+            border: 2px solid #E0E0E0;
+            background: white;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            color: #333;
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+
+        .btn-outlined-small:hover {
+            border-color: #C0392B;
+            color: #C0392B;
+        }
+
+        .btn-filled-red-small {
+            flex: 1;
+            height: 44px;
+            background: linear-gradient(135deg, #E74C3C 0%, #C0392B 100%);
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            color: white;
+            box-shadow: 0 4px 12px rgba(192, 57, 43, 0.25);
+            transition: transform 0.2s ease;
+            font-family: inherit;
+        }
+
+        .btn-filled-red-small:active {
+            transform: translateY(1px);
+        }
+
+        /* ===== Recipe Library Page ===== */
+        .recipe-library-page {
+            padding: 16px 16px 100px;
+            min-height: 100vh;
+        }
+
+        .search-bar {
+            position: relative;
+            margin-bottom: 16px;
+        }
+
+        .search-input {
+            width: 100%;
+            height: 44px;
+            padding-left: 36px;
+            border: 1px solid #E0E0E0;
+            border-radius: 12px;
+            font-size: 14px;
+            background: white;
+            font-family: inherit;
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #999;
+        }
+
+        .category-chips {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+            overflow-x: auto;
+            scroll-behavior: smooth;
+        }
+
+        .category-chips::-webkit-scrollbar {
+            height: 0;
+        }
+
+        .category-chip {
+            padding: 8px 16px;
+            border-radius: 20px;
+            background: white;
+            border: 1px solid #E0E0E0;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+            color: #666;
+            white-space: nowrap;
+            transition: all 0.3s ease;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+            font-family: inherit;
+        }
+
+        .category-chip.active {
+            background: #C0392B;
+            border-color: #C0392B;
+            color: white;
+        }
+
+        .recipe-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .recipe-card {
+            background: white;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .recipe-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+        }
+
+        .recipe-card-image {
+            width: 100%;
+            aspect-ratio: 1;
+            background: linear-gradient(135deg, #FFB74D 0%, #FF8A65 100%);
+        }
+
+        .recipe-card-content {
+            padding: 12px;
+        }
+
+        .recipe-card-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 6px;
+            line-height: 1.3;
+        }
+
+        .recipe-card-meta {
+            display: flex;
+            justify-content: space-between;
+            font-size: 11px;
+            color: #999;
+        }
+
+        /* ===== Shopping List Page ===== */
+        .shopping-list-page {
+            padding: 16px 16px 100px;
+            min-height: 100vh;
+        }
+
+        .shopping-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .shopping-header-title {
+            flex: 1;
+            font-size: 20px;
+            font-weight: 700;
+            color: #333;
+        }
+
+        .filter-btn {
+            width: 36px;
+            height: 36px;
+            border: 1px solid #E0E0E0;
+            background: white;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #666;
+        }
+
+        .shopping-category {
+            margin-bottom: 20px;
+        }
+
+        .category-header {
+            font-size: 14px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 8px;
+            padding: 8px 12px;
+            background: #FAFAFA;
+            border-radius: 8px;
+        }
+
+        .shopping-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            background: white;
+            margin-bottom: 8px;
+            border-radius: 8px;
+            border: 1px solid #F0F0F0;
+            transition: all 0.3s ease;
+        }
+
+        .shopping-item.checked {
+            opacity: 0.6;
+        }
+
+        .shopping-item.checked .item-name {
+            text-decoration: line-through;
+        }
+
+        .checkbox {
+            width: 20px;
+            height: 20px;
+            border: 2px solid #E0E0E0;
+            border-radius: 4px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        .checkbox.checked {
+            background: #C0392B;
+            border-color: #C0392B;
+            color: white;
+        }
+
+        .item-name {
+            flex: 1;
+            font-size: 14px;
+            color: #333;
+        }
+
+        .item-qty {
+            font-size: 12px;
+            color: #999;
+        }
+
+        .complete-btn {
+            width: 100%;
+            height: 48px;
+            background: linear-gradient(135deg, #E74C3C 0%, #C0392B 100%);
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(192, 57, 43, 0.25);
+            transition: transform 0.2s ease;
+            margin-top: 20px;
+            font-family: inherit;
+        }
+
+        .complete-btn:active {
+            transform: translateY(2px);
+        }
+
+        /* ===== Tab Bar ===== */
+        .tab-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            max-width: 390px;
+            margin: 0 auto;
+            height: 86.5px;
+            background: white;
+            border-top: 1px solid #F0F0F0;
+            display: flex;
+            justify-content: space-around;
+            align-items: flex-start;
+            padding-top: 8px;
+            box-shadow: 0 -2px 12px rgba(0,0,0,0.05);
+        }
+
+        .tab-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            cursor: pointer;
+            border: none;
+            background: none;
+            padding: 8px 12px;
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+
+        .tab-icon {
+            width: 22px;
+            height: 22px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #999;
+        }
+
+        .tab-label {
+            font-size: 11px;
+            font-weight: 600;
+            color: #999;
+        }
+
+        .tab-item.active .tab-label {
+            color: #C0392B;
+        }
+
+        .tab-item.active .tab-icon {
+            color: #C0392B;
+        }
+
+        /* ===== Settings Page ===== */
+        .settings-page {
+            padding: 16px 16px 100px;
+            min-height: 100vh;
+        }
+
+        .settings-title {
+            font-size: 28px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 24px;
+        }
+
+        .profile-card {
+            background: white;
+            border-radius: 16px;
+            padding: 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 24px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+        }
+
+        .profile-avatar {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #FFB74D 0%, #FF8A65 100%);
+            flex-shrink: 0;
+        }
+
+        .profile-info {
+            flex: 1;
+        }
+
+        .profile-name {
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 4px;
+        }
+
+        .profile-email {
+            font-size: 12px;
+            color: #999;
+        }
+
+        .profile-edit-btn {
+            width: 32px;
+            height: 32px;
+            border: 1px solid #E0E0E0;
+            background: white;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #666;
+        }
+
+        .settings-group {
+            background: white;
+            border-radius: 16px;
+            margin-bottom: 16px;
+            overflow: hidden;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+        }
+
+        .settings-item {
+            padding: 16px;
+            border-bottom: 1px solid #F0F0F0;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .settings-item:last-child {
+            border-bottom: none;
+        }
+
+        .settings-item:hover {
+            background: #FAFAFA;
+        }
+
+        .settings-icon-box {
+            width: 36px;
+            height: 36px;
+            background: #FFF0ED;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #C0392B;
+            flex-shrink: 0;
+            font-size: 18px;
+        }
+
+        .settings-label {
+            flex: 1;
+            font-size: 14px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .settings-arrow {
+            color: #999;
+            font-size: 16px;
+        }
+
+        .logout-btn {
+            width: 100%;
+            height: 48px;
+            background: white;
+            border: 2px solid #C0392B;
+            border-radius: 12px;
+            color: #C0392B;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 24px;
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+
+        .logout-btn:hover {
+            background: #FFF0ED;
+        }
+
+        /* ===== Gradient Food Illustrations ===== */
+        .food-gradient-salad {
+            background: linear-gradient(135deg, #4CAF50 0%, #81C784 50%, #A5D6A7 100%);
+            position: relative;
+        }
+
+        .food-gradient-salad::before {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background-image:
+                radial-gradient(circle at 30% 40%, rgba(255,255,255,0.25) 0%, transparent 40%),
+                radial-gradient(circle at 70% 60%, rgba(255,255,255,0.15) 0%, transparent 40%);
+        }
+
+        .food-gradient-salmon {
+            background: linear-gradient(135deg, #FF8A65 0%, #FFAB91 50%, #FFE0B2 100%);
+            position: relative;
+        }
+
+        .food-gradient-salmon::before {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background-image:
+                radial-gradient(circle at 25% 35%, rgba(255,255,255,0.3) 0%, transparent 45%),
+                radial-gradient(circle at 75% 65%, rgba(255,255,255,0.2) 0%, transparent 45%);
+        }
+
+        .food-gradient-mushroom {
+            background: linear-gradient(135deg, #795548 0%, #A1887F 50%, #D7CCC8 100%);
+            position: relative;
+        }
+
+        .food-gradient-mushroom::before {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background-image:
+                radial-gradient(circle at 35% 40%, rgba(255,255,255,0.2) 0%, transparent 50%),
+                radial-gradient(circle at 65% 60%, rgba(255,255,255,0.1) 0%, transparent 50%);
+        }
+
+        .food-gradient-chicken {
+            background: linear-gradient(135deg, #FFB74D 0%, #FFD54F 50%, #FFF9C4 100%);
+            position: relative;
+        }
+
+        .food-gradient-chicken::before {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background-image:
+                radial-gradient(circle at 40% 30%, rgba(255,255,255,0.3) 0%, transparent 50%),
+                radial-gradient(circle at 70% 70%, rgba(255,255,255,0.2) 0%, transparent 50%);
+        }
+
+        /* ===== AI Recommendations Page ===== */
+        .ai-recommendations-page {
+            padding: 16px 16px 24px;
+            min-height: 100vh;
+        }
+
+        .ai-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 24px;
+            gap: 12px;
+        }
+
+        .ai-header-back {
+            width: 36px;
+            height: 36px;
+            border: 1px solid #E0E0E0;
+            background: white;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #666;
+            flex-shrink: 0;
+        }
+
+        .ai-header-title {
+            flex: 1;
+            text-align: center;
+            font-size: 18px;
+            font-weight: 700;
+            color: #333;
+        }
+
+        .ai-header-placeholder {
+            width: 36px;
+        }
+
+        .ai-intro {
+            margin-bottom: 24px;
+        }
+
+        .ai-intro-title {
+            font-size: 28px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .ai-intro-text {
+            font-size: 14px;
+            color: #666;
+        }
+
+        .ai-recipe-card {
+            background: white;
+            border-radius: 16px;
+            overflow: hidden;
+            margin-bottom: 24px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+        }
+
+        .ai-recipe-image {
+            width: 100%;
+            aspect-ratio: 1;
+            position: relative;
+            display: flex;
+            align-items: flex-end;
+            overflow: hidden;
+        }
+
+        .ai-time-badge {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            background: rgba(255,255,255,0.9);
+            padding: 6px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+            color: #333;
+            backdrop-filter: blur(10px);
+        }
+
+        .ai-recipe-content {
+            padding: 16px;
+        }
+
+        .ai-recipe-name {
+            font-size: 24px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 12px;
+        }
+
+        .ai-recipe-tag {
+            display: inline-block;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 6px 12px;
+            border-radius: 12px;
+            margin-bottom: 12px;
+            color: white;
+        }
+
+        .ai-recipe-tag.green {
+            background: #10B981;
+        }
+
+        .ai-recipe-tag.blue {
+            background: #3B82F6;
+        }
+
+        .ai-recipe-tag.orange {
+            background: #F59E0B;
+        }
+
+        .ai-reason-box {
+            background: #FFFACD;
+            border-left: 3px solid #FFB74D;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 13px;
+            color: #333;
+            margin-bottom: 12px;
+            line-height: 1.5;
+        }
+
+        .ai-recipe-actions {
+            display: flex;
+            gap: 12px;
+        }
+
+        .ai-done-btn {
+            flex: 1;
+            height: 44px;
+            background: #10B981;
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+
+        .ai-done-btn:active {
+            transform: translateY(1px);
+        }
+
+        .ai-skip-btn {
+            flex: 0 0 120px;
+            height: 44px;
+            background: white;
+            border: 2px solid #E0E0E0;
+            border-radius: 12px;
+            color: #333;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+
+        .ai-skip-btn:hover {
+            border-color: #C0392B;
+            color: #C0392B;
+        }
+
+        .ai-summary-card {
+            background: white;
+            border-radius: 16px;
+            padding: 16px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+            margin-top: 24px;
+        }
+
+        .ai-summary-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 12px;
+        }
+
+        .ai-summary-text {
+            font-size: 13px;
+            color: #666;
+            line-height: 1.5;
+            margin-bottom: 16px;
+        }
+
+        .ai-macros {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 12px;
+        }
+
+        .ai-macro-item {
+            text-align: center;
+            padding: 12px;
+            background: #FAFAFA;
+            border-radius: 8px;
+        }
+
+        .ai-macro-circle {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #C0392B, #E74C3C);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 8px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .ai-macro-value {
+            font-size: 14px;
+            font-weight: 700;
+            color: #333;
+        }
+
+        .ai-macro-label {
+            font-size: 11px;
+            color: #999;
+            margin-top: 4px;
+        }
+
+        /* ===== Utility ===== */
+        .hidden {
+            display: none;
+        }
+
+        svg {
+            fill: currentColor;
+        }
+
+        .icon-wrapper {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <script type="text/babel">
+        const { useState } = React;
+
+        // SVG Icons - Hand-crafted, pixel-perfect
+        const Icons = {
+            House: () => (
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2">
+                    <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+                    <polyline points="9 22 9 12 15 12 15 22" />
+                </svg>
+            ),
+            Utensils: () => (
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2">
+                    <path d="M3 2v7c0 1.1.9 2 2 2h4c1.1 0 2-.9 2-2V2" />
+                    <path d="M7 2v7" />
+                    <path d="M19 2v7c0 1.1-.9 2-2 2h-4c-1.1 0-2-.9-2-2V2" />
+                    <path d="M15 2v7" />
+                </svg>
+            ),
+            Plus: () => (
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2.5">
+                    <circle cx="12" cy="12" r="10" />
+                    <line x1="12" y1="8" x2="12" y2="16" />
+                    <line x1="8" y1="12" x2="16" y2="12" />
+                </svg>
+            ),
+            ShoppingCart: () => (
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2">
+                    <circle cx="9" cy="21" r="1" />
+                    <circle cx="20" cy="21" r="1" />
+                    <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
+                </svg>
+            ),
+            Settings: () => (
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2">
+                    <circle cx="12" cy="12" r="3" />
+                    <path d="M12 1v6m0 6v6M4.22 4.22l4.24 4.24m5.08 5.08l4.24 4.24M1 12h6m6 0h6M4.22 19.78l4.24-4.24m5.08-5.08l4.24-4.24" />
+                </svg>
+            ),
+            ChevronLeft: () => (
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.5">
+                    <polyline points="15 18 9 12 15 6" />
+                </svg>
+            ),
+            ChevronRight: () => (
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.5">
+                    <polyline points="9 18 15 12 9 6" />
+                </svg>
+            ),
+            Calendar: () => (
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2">
+                    <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+                    <line x1="16" y1="2" x2="16" y2="6" />
+                    <line x1="8" y1="2" x2="8" y2="6" />
+                    <line x1="3" y1="10" x2="21" y2="10" />
+                </svg>
+            ),
+            Share: () => (
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2">
+                    <circle cx="18" cy="5" r="3" />
+                    <circle cx="6" cy="12" r="3" />
+                    <circle cx="18" cy="19" r="3" />
+                    <line x1="8.59" y1="13.51" x2="15.42" y2="17.49" />
+                    <line x1="15.41" y1="6.51" x2="8.59" y2="10.49" />
+                </svg>
+            ),
+            Heart: () => (
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2">
+                    <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+                </svg>
+            ),
+            Clock: () => (
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2">
+                    <circle cx="12" cy="12" r="10" />
+                    <polyline points="12 6 12 12 16 14" />
+                </svg>
+            ),
+            Star: () => (
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
+                    <polygon points="12 2 15.09 10.26 24 10.26 17.55 16.74 19.64 25 12 19.52 4.36 25 6.45 16.74 0 10.26 8.91 10.26" />
+                </svg>
+            ),
+            MapPin: () => (
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2">
+                    <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+                    <circle cx="12" cy="10" r="3" />
+                </svg>
+            ),
+            Fire: () => (
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
+                    <path d="M12 2c-1.1 0-2 .9-2 2 0 1.2.8 2.2 1.8 2.8C10 7.5 8.9 8.6 8.9 10c0 .6.4 1.1 1 1.1h.1c.4 0 .8-.2 1-.5.2.3.6.5 1 .5.6 0 1-.4 1-1 0-1.4-1.1-2.5-2-3.2 1-.6 1.8-1.6 1.8-2.8 0-1.1-.9-2-2-2zm0 16c-3.3 0-6-2.7-6-6 0-1.6.6-3 1.6-4.1.4-.4 1-.6 1.6-.6.6 0 1.2.2 1.6.6.4.4.6 1 .6 1.6 0 .6-.2 1.2-.6 1.6-.7.7-1.8 1.1-2.8 1.1h-.4c-.4 0-.8.3-.8.7 0 .4.3.8.7.8h.4c1.7 0 3.2.7 4.3 1.8 1 1 1.7 2.6 1.7 4.2 0 .6.4 1 1 1s1-.4 1-1c0-3.3-2.7-6-6-6z" />
+                </svg>
+            ),
+            Phone: () => (
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2">
+                    <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
+                </svg>
+            ),
+            Lock: () => (
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2">
+                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+                    <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                </svg>
+            ),
+            WeChat: () => (
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+                    <path d="M8.5 13c-.828 0-1.5.672-1.5 1.5s.672 1.5 1.5 1.5 1.5-.672 1.5-1.5-.672-1.5-1.5-1.5m7 0c-.828 0-1.5.672-1.5 1.5s.672 1.5 1.5 1.5 1.5-.672 1.5-1.5-.672-1.5-1.5-1.5M12 2C6.48 2 2 5.58 2 10c0 1.54.36 3 .97 4.29-.08 1.3-.89 2.51-2.09 3.61.42-.12.84-.23 1.27-.23 2.29 0 4.61 1.09 5.54 2.67 1.07.15 2.15.23 3.25.23 5.52 0 10-3.58 10-8 0-4.42-4.48-8-10-8z" />
+                </svg>
+            ),
+            Mail: () => (
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2">
+                    <rect x="2" y="4" width="20" height="16" rx="2" />
+                    <path d="m22 7-10 5L2 7" />
+                </svg>
+            ),
+            Sparkle: () => (
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+                    <polygon points="12 2 15.09 10.26 24 10.26 17.55 16.74 19.64 25 12 19.52 4.36 25 6.45 16.74 0 10.26 8.91 10.26 12 2" />
+                </svg>
+            ),
+            Dice: () => (
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2">
+                    <rect x="4" y="4" width="16" height="16" rx="1" />
+                    <circle cx="8" cy="8" r="1" fill="currentColor" />
+                    <circle cx="16" cy="8" r="1" fill="currentColor" />
+                    <circle cx="8" cy="16" r="1" fill="currentColor" />
+                    <circle cx="16" cy="16" r="1" fill="currentColor" />
+                    <circle cx="12" cy="12" r="1" fill="currentColor" />
+                </svg>
+            ),
+            ShoppingBag: () => (
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2">
+                    <circle cx="9" cy="21" r="1" />
+                    <circle cx="20" cy="21" r="1" />
+                    <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
+                </svg>
+            ),
+            Filter: () => (
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2">
+                    <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3" />
+                </svg>
+            ),
+            Search: () => (
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2">
+                    <circle cx="11" cy="11" r="8" />
+                    <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                </svg>
+            ),
+            Edit: () => (
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2">
+                    <path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z" />
+                </svg>
+            ),
+            X: () => (
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+                    <line x1="18" y1="6" x2="6" y2="18" stroke="currentColor" strokeWidth="2.5" />
+                    <line x1="6" y1="6" x2="18" y2="18" stroke="currentColor" strokeWidth="2.5" />
+                </svg>
+            ),
+            Check: () => (
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="3">
+                    <polyline points="20 6 9 17 4 12" />
+                </svg>
+            ),
+            Chopsticks: () => (
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2">
+                    <line x1="6" y1="4" x2="6" y2="20" />
+                    <line x1="18" y1="4" x2="18" y2="20" />
+                    <circle cx="6" cy="8" r="1.5" fill="currentColor" />
+                    <circle cx="18" cy="10" r="1.5" fill="currentColor" />
+                    <circle cx="6" cy="14" r="1.5" fill="currentColor" />
+                    <circle cx="18" cy="16" r="1.5" fill="currentColor" />
+                </svg>
+            ),
+            Plate: () => (
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2">
+                    <circle cx="12" cy="12" r="9" />
+                    <path d="M12 3v18m-9-9h18" />
+                </svg>
+            ),
+        };
+
+        // Router Component
+        const Router = ({ children }) => {
+            const [currentPage, setCurrentPage] = useState('login');
+
+            const navigate = (page) => {
+                setCurrentPage(page);
+                window.scrollTo(0, 0);
+            };
+
+            return (
+                <>
+                    {React.Children.map(children, (child) =>
+                        React.cloneElement(child, { currentPage, navigate })
+                    )}
+                </>
+            );
+        };
+
+        // Page: Login
+        const LoginPage = ({ currentPage, navigate }) => {
+            const [phone, setPhone] = useState('');
+            const [code, setCode] = useState('');
+
+            const handleLogin = () => {
+                if (phone && code) {
+                    navigate('home');
+                }
+            };
+
+            if (currentPage !== 'login') return null;
+
+            return (
+                <div className="app-container">
+                    <div className="page-container">
+                        <div className="page-content login-page">
+                            <div className="login-header">
+                                <div className="login-title">食光</div>
+                            </div>
+
+                            <div className="login-hero">
+                                <div className="login-hero-badge">SHIMMER</div>
+                            </div>
+
+                            <div className="login-welcome">
+                                <div className="login-welcome-title">欢迎回来！</div>
+                                <div className="login-welcome-text">探索美味，开启你的 AI 烹饪之旅</div>
+                            </div>
+
+                            <div className="login-form">
+                                <div className="form-group">
+                                    <label className="form-label">手机号</label>
+                                    <div className="form-input-wrapper">
+                                        <div className="form-input-icon">
+                                            <Icons.Phone />
+                                        </div>
+                                        <input
+                                            type="tel"
+                                            className="form-input"
+                                            placeholder="请输入手机号"
+                                            value={phone}
+                                            onChange={(e) => setPhone(e.target.value)}
+                                        />
+                                    </div>
+                                </div>
+
+                                <div className="form-group">
+                                    <label className="form-label">验证码</label>
+                                    <div className="form-input-wrapper">
+                                        <div className="form-input-icon" style={{ zIndex: 1 }}>
+                                            <Icons.Lock />
+                                        </div>
+                                        <div className="verify-code-wrapper">
+                                            <input
+                                                type="text"
+                                                className="form-input"
+                                                placeholder="请输入验证码"
+                                                value={code}
+                                                onChange={(e) => setCode(e.target.value)}
+                                            />
+                                            <button className="verify-code-btn">获取验证码</button>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <button className="login-btn" onClick={handleLogin}>
+                                    <Icons.Chopsticks />
+                                    登录
+                                </button>
+                            </div>
+
+                            <div className="login-divider">
+                                <span className="login-divider-text">或者使用社交账号登录</span>
+                            </div>
+
+                            <div className="social-buttons">
+                                <button className="social-btn social-wechat">
+                                    <div className="social-icon">
+                                        <Icons.WeChat />
+                                    </div>
+                                    <span className="social-label">微信</span>
+                                </button>
+                                <button className="social-btn social-weibo">
+                                    <div className="social-icon">
+                                        <Icons.Mail />
+                                    </div>
+                                    <span className="social-label">微博</span>
+                                </button>
+                                <button className="social-btn social-email">
+                                    <div className="social-icon">
+                                        <Icons.Mail />
+                                    </div>
+                                    <span className="social-label">邮箱</span>
+                                </button>
+                            </div>
+
+                            <div className="login-footer">
+                                <span>还没有账号？<span className="login-signup" onClick={() => {}}>立即注册</span></span>
+                                <div className="login-policy">
+                                    服务协议 · 隐私政策
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        // Page: Home
+        const HomePage = ({ currentPage, navigate }) => {
+            const [servings, setServings] = useState(2);
+
+            if (currentPage !== 'home') return null;
+
+            const days = ['周一', '周二', '周三', '今日', '周五', '周六', '周日'];
+            const dates = ['21', '22', '23', '24', '25', '26', '27'];
+
+            return (
+                <div className="app-container">
+                    <div className="page-container">
+                        <div className="page-content home-page">
+                            <div className="home-header">
+                                <div className="home-header-left">
+                                    <div className="home-avatar" />
+                                    <div className="home-header-text">
+                                        <div className="home-header-date">10月24日 星期四</div>
+                                        <div className="home-header-title">食光：今天想吃什么？</div>
+                                    </div>
+                                </div>
+                                <button className="home-header-btn">
+                                    <Icons.Calendar />
+                                </button>
+                            </div>
+
+                            <div className="calendar-strip">
+                                {days.map((day, idx) => (
+                                    <div
+                                        key={idx}
+                                        className={`day-pill ${idx === 3 ? 'active' : ''}`}
+                                    >
+                                        <div className="day-label">{day}</div>
+                                        <div className="day-number">{dates[idx]}</div>
+                                        <div className="day-dot" />
+                                    </div>
+                                ))}
+                            </div>
+
+                            <div className="empty-state">
+                                <div className="empty-state-decoration">
+                                    <div className="empty-decoration-blur" />
+                                    <div className="empty-decoration-blur" />
+                                    <div className="plate-container">
+                                        <div className="plate-illustration" />
+                                        <button className="plate-close-btn">
+                                            <Icons.X />
+                                        </button>
+                                    </div>
+                                </div>
+                                <div className="empty-state-title">还没选今天的菜哦!</div>
+                                <div className="empty-state-text">快去菜谱看看，或者让 AI 为你灵感一现</div>
+                                <div className="empty-state-buttons">
+                                    <button className="btn-outlined" onClick={() => navigate('ai-recommendations')}>
+                                        <Icons.Dice />
+                                        随机来一个
+                                    </button>
+                                    <button className="btn-filled-red" onClick={() => navigate('ai-recommendations')}>
+                                        <Icons.Sparkle />
+                                        AI帮我选
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div className="quick-stats">
+                                <div className="stat-card">
+                                    <div className="stat-label">用餐人数</div>
+                                    <div className="stepper">
+                                        <button className="stepper-btn" onClick={() => setServings(Math.max(1, servings - 1))}>−</button>
+                                        <div className="stepper-value">{servings}</div>
+                                        <button className="stepper-btn" onClick={() => setServings(servings + 1)}>+</button>
+                                    </div>
+                                </div>
+                                <div className="stat-card">
+                                    <div className="stat-label">预估概览</div>
+                                    <div style={{ fontWeight: 600, color: '#333' }}>0 道菜 | 0 分钟</div>
+                                </div>
+                            </div>
+
+                            <button className="shopping-shortcut" onClick={() => navigate('shopping-list')}>
+                                <div className="shopping-icon">
+                                    <Icons.ShoppingBag />
+                                </div>
+                                <div className="shopping-content">
+                                    <div className="shopping-title">清单同步</div>
+                                    <div className="shopping-desc">需要买 12 样食材</div>
+                                </div>
+                                <div className="shopping-arrow">
+                                    <Icons.ChevronRight />
+                                </div>
+                            </button>
+                        </div>
+                    </div>
+                    <TabBar currentPage={currentPage} navigate={navigate} />
+                </div>
+            );
+        };
+
+        // Page: Recipe Library
+        const RecipeLibraryPage = ({ currentPage, navigate }) => {
+            const [selectedCategory, setSelectedCategory] = useState('全部');
+
+            if (currentPage !== 'recipes') return null;
+
+            const categories = ['全部', '早餐', '午餐', '晚餐', '汤品', '沙拉', '甜品'];
+            const recipes = [
+                { id: 1, title: '番茄鸡蛋面', time: '15分钟', difficulty: '简单' },
+                { id: 2, title: '清汤面', time: '20分钟', difficulty: '简单' },
+                { id: 3, title: '红油水饺', time: '45分钟', difficulty: '中等' },
+                { id: 4, title: '酸辣汤', time: '25分钟', difficulty: '中等' },
+                { id: 5, title: '宫保鸡丁', time: '30分钟', difficulty: '中等' },
+                { id: 6, title: '蒜蓉生菜', time: '10分钟', difficulty: '简单' },
+            ];
+
+            const gradients = [
+                'food-gradient-chicken',
+                'food-gradient-salad',
+                'food-gradient-mushroom',
+                'food-gradient-salmon',
+                'food-gradient-chicken',
+                'food-gradient-salad',
+            ];
+
+            return (
+                <div className="app-container">
+                    <div className="page-container">
+                        <div className="page-content recipe-library-page">
+                            <div className="search-bar">
+                                <div className="search-icon">
+                                    <Icons.Search />
+                                </div>
+                                <input
+                                    type="text"
+                                    className="search-input"
+                                    placeholder="搜索菜谱..."
+                                />
+                            </div>
+
+                            <div className="category-chips">
+                                {categories.map((cat) => (
+                                    <button
+                                        key={cat}
+                                        className={`category-chip ${selectedCategory === cat ? 'active' : ''}`}
+                                        onClick={() => setSelectedCategory(cat)}
+                                    >
+                                        {cat}
+                                    </button>
+                                ))}
+                            </div>
+
+                            <div className="recipe-grid">
+                                {recipes.map((recipe, idx) => (
+                                    <div
+                                        key={recipe.id}
+                                        className="recipe-card"
+                                        onClick={() => navigate('recipe-detail')}
+                                    >
+                                        <div className={`recipe-card-image ${gradients[idx]}`} />
+                                        <div className="recipe-card-content">
+                                            <div className="recipe-card-title">{recipe.title}</div>
+                                            <div className="recipe-card-meta">
+                                                <span>{recipe.time}</span>
+                                                <span>{recipe.difficulty}</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    </div>
+                    <TabBar currentPage={currentPage} navigate={navigate} />
+                </div>
+            );
+        };
+
+        // Page: AI Recommendations
+        const AIRecommendationsPage = ({ currentPage, navigate }) => {
+            if (currentPage !== 'ai-recommendations') return null;
+
+            const recommendations = [
+                {
+                    name: '香烤时蔬能量碗',
+                    tag: 'LOW CARB',
+                    tagColor: 'green',
+                    gradient: 'food-gradient-salad',
+                    time: '25 min',
+                    reason: '应季蔬菜，清淡健康，富含纤维素和维生素，适合午餐食用。',
+                },
+                {
+                    name: '柠檬香草煎三文鱼',
+                    tag: 'HIGH PROTEIN',
+                    tagColor: 'blue',
+                    gradient: 'food-gradient-salmon',
+                    time: '30 min',
+                    reason: '优质蛋白来源，含有丰富的Omega-3脂肪酸，营养价值高。',
+                },
+                {
+                    name: '黑松露野菇奶油浓汤',
+                    tag: 'COMFORT FOOD',
+                    tagColor: 'orange',
+                    gradient: 'food-gradient-mushroom',
+                    time: '35 min',
+                    reason: '温暖舒适，菌菇富含矿物质和抗氧化物质，冬日完美选择。',
+                },
+            ];
+
+            return (
+                <div className="app-container">
+                    <div className="page-container">
+                        <div className="page-content ai-recommendations-page">
+                            <div className="ai-header">
+                                <button className="ai-header-back" onClick={() => navigate('home')}>
+                                    <Icons.ChevronLeft />
+                                </button>
+                                <div className="ai-header-title">AI 智能推荐</div>
+                                <div className="ai-header-placeholder" />
+                            </div>
+
+                            <div className="ai-intro">
+                                <div className="ai-intro-title">为你定制的今日菜谱</div>
+                                <div className="ai-intro-text">根据你的口味偏好与冰箱食材智能生成</div>
+                            </div>
+
+                            {recommendations.map((recipe, idx) => (
+                                <div key={idx} className="ai-recipe-card">
+                                    <div className={`ai-recipe-image ${recipe.gradient}`}>
+                                        <div className="ai-time-badge">
+                                            <Icons.Fire />
+                                            {recipe.time}
+                                        </div>
+                                    </div>
+                                    <div className="ai-recipe-content">
+                                        <div className="ai-recipe-name">{recipe.name}</div>
+                                        <div className={`ai-recipe-tag ai-recipe-tag-${recipe.tagColor}`} style={{
+                                            background: recipe.tagColor === 'green' ? '#10B981' : recipe.tagColor === 'blue' ? '#3B82F6' : '#F59E0B'
+                                        }}>
+                                            {recipe.tag}
+                                        </div>
+                                        <div className="ai-reason-box">推荐理由：{recipe.reason}</div>
+                                        <div className="ai-recipe-actions">
+                                            <button className="ai-done-btn">做了</button>
+                                            <button className="ai-skip-btn">换一个</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            ))}
+
+                            <div className="ai-summary-card">
+                                <div className="ai-summary-header">
+                                    <Icons.Sparkle />
+                                    AI觉得这样搭配营养最均衡
+                                </div>
+                                <div className="ai-summary-text">
+                                    三道菜完美结合蔬菜、蛋白质和健康脂肪，为您提供全面的营养。
+                                </div>
+                                <div className="ai-macros">
+                                    <div className="ai-macro-item">
+                                        <div className="ai-macro-circle">蛋</div>
+                                        <div className="ai-macro-value">42g</div>
+                                        <div className="ai-macro-label">蛋白质</div>
+                                    </div>
+                                    <div className="ai-macro-item">
+                                        <div className="ai-macro-circle">碳</div>
+                                        <div className="ai-macro-value">35g</div>
+                                        <div className="ai-macro-label">碳水</div>
+                                    </div>
+                                    <div className="ai-macro-item">
+                                        <div className="ai-macro-circle">脂</div>
+                                        <div className="ai-macro-value">18g</div>
+                                        <div className="ai-macro-label">脂肪</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        // Page: Recipe Detail
+        const RecipeDetailPage = ({ currentPage, navigate }) => {
+            const [servings, setServings] = useState(2);
+            const [activeTab, setActiveTab] = useState('ingredients');
+
+            if (currentPage !== 'recipe-detail') return null;
+
+            const ingredients = [
+                { name: '牛油果', qty: '2 个', group: '主料' },
+                { name: '鸡胸肉', qty: '300g', group: '主料' },
+                { name: '生菜', qty: '150g', group: '主料' },
+                { name: '橄榄油', qty: '2 汤匙', group: '辅料' },
+                { name: '黑胡椒', qty: '少许', group: '辅料' },
+                { name: '盐', qty: '适量', group: '辅料' },
+            ];
+
+            const steps = [
+                { text: '将鸡胸肉洗净，沥干水分。', time: '5 分钟' },
+                { text: '用盐和黑胡椒腌制鸡胸肉15分钟。', time: '15 分钟' },
+                { text: '热锅下油，将鸡胸肉煎至两面金黄。', time: '10 分钟' },
+            ];
+
+            return (
+                <div className="app-container">
+                    <div className="page-container">
+                        <div className="page-content recipe-detail-page">
+                            <div className="recipe-hero food-gradient-salad">
+                                <div className="recipe-buttons">
+                                    <button className="recipe-btn-circle" onClick={() => navigate('home')}>
+                                        <Icons.ChevronLeft />
+                                    </button>
+                                    <div style={{ display: 'flex', gap: '8px' }}>
+                                        <button className="recipe-btn-circle">
+                                            <Icons.Share />
+                                        </button>
+                                        <button className="recipe-btn-circle">
+                                            <Icons.Heart />
+                                        </button>
+                                    </div>
+                                </div>
+                                <div className="recipe-tags">
+                                    <div className="recipe-tag green">被添加到午餐</div>
+                                    <div className="recipe-tag">食光 AI 推荐</div>
+                                </div>
+                            </div>
+
+                            <div className="recipe-title-section">
+                                <div className="recipe-title">秘制牛油果烤鸡沙拉</div>
+                            </div>
+
+                            <div className="recipe-info-bar">
+                                <div className="recipe-info-item">
+                                    <Icons.Clock />
+                                    <div className="recipe-info-value">30分钟</div>
+                                </div>
+                                <div className="recipe-info-item">
+                                    <Icons.Star />
+                                    <div className="recipe-info-value">中等</div>
+                                </div>
+                                <div className="recipe-info-item">
+                                    <Icons.MapPin />
+                                    <div className="recipe-info-value">食光 AI</div>
+                                </div>
+                            </div>
+
+                            <div className="recipe-serving">
+                                <div className="recipe-serving-icon">
+                                    <Icons.Plate />
+                                </div>
+                                <div className="recipe-serving-label">烹饪份量</div>
+                                <div className="stepper">
+                                    <button className="stepper-btn" onClick={() => setServings(Math.max(1, servings - 1))}>−</button>
+                                    <div className="stepper-value">{servings}</div>
+                                    <button className="stepper-btn" onClick={() => setServings(servings + 1)}>+</button>
+                                </div>
+                            </div>
+
+                            <div className="recipe-tabs">
+                                {['食材清单', '制作步骤', '食光笔记'].map((tab) => (
+                                    <button
+                                        key={tab}
+                                        className={`recipe-tab ${activeTab === tab ? 'active' : ''}`}
+                                        onClick={() => setActiveTab(tab)}
+                                    >
+                                        {tab}
+                                    </button>
+                                ))}
+                            </div>
+
+                            {activeTab === '食材清单' && (
+                                <div className="recipe-ingredients">
+                                    <div className="ingredients-header">
+                                        <div className="ingredients-title">食材清单</div>
+                                        <button className="adjust-btn">按比例调整</button>
+                                    </div>
+                                    {['主料', '辅料'].map((group) => (
+                                        <div key={group} className="ingredient-group">
+                                            <div className="ingredient-group-title">{group} / {group === '主料' ? 'MAIN' : 'SEASONING'}</div>
+                                            {ingredients.filter(i => i.group === group).map((ing, idx) => (
+                                                <div key={idx} className={`ingredient-item ${idx % 2 === 1 ? 'alt' : ''}`}>
+                                                    <div className="ingredient-name">
+                                                        <Icons.Plate />
+                                                        {ing.name}
+                                                    </div>
+                                                    <div className="ingredient-qty">{ing.qty}</div>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    ))}
+                                </div>
+                            )}
+
+                            {activeTab === '制作步骤' && (
+                                <div className="recipe-steps">
+                                    <div className="recipe-steps-title">制作步骤</div>
+                                    {steps.map((step, idx) => (
+                                        <div key={idx} className="recipe-step">
+                                            <div className="step-number">{idx + 1}</div>
+                                            <div className="step-content">
+                                                <div className="step-text">{step.text}</div>
+                                                <span className="step-timer">⏱ {step.time}</span>
+                                                <div className="step-tip">💡 食光小贴士：火候要掌握好，不要焦黑。</div>
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                            )}
+
+                            <div style={{ height: '80px' }} />
+                        </div>
+                    </div>
+
+                    <div className="recipe-bottom-actions">
+                        <button className="btn-outlined-small">加入清单</button>
+                        <button className="btn-filled-red-small">开启烹饪</button>
+                    </div>
+                </div>
+            );
+        };
+
+        // Page: Shopping List
+        const ShoppingListPage = ({ currentPage, navigate }) => {
+            const [checkedItems, setCheckedItems] = useState({});
+
+            if (currentPage !== 'shopping-list') return null;
+
+            const toggleItem = (id) => {
+                setCheckedItems(prev => ({
+                    ...prev,
+                    [id]: !prev[id]
+                }));
+            };
+
+            const categories = {
+                '蔬菜类': [
+                    { id: 'v1', name: '番茄', qty: '500g' },
+                    { id: 'v2', name: '生菜', qty: '200g' },
+                ],
+                '肉类': [
+                    { id: 'm1', name: '鸡胸肉', qty: '500g' },
+                    { id: 'm2', name: '三文鱼', qty: '300g' },
+                ],
+                '调料类': [
+                    { id: 's1', name: '橄榄油', qty: '500ml' },
+                    { id: 's2', name: '盐', qty: '250g' },
+                ],
+            };
+
+            return (
+                <div className="app-container">
+                    <div className="page-container">
+                        <div className="page-content shopping-list-page">
+                            <div className="shopping-header">
+                                <button className="ai-header-back" onClick={() => navigate('home')}>
+                                    <Icons.ChevronLeft />
+                                </button>
+                                <div className="shopping-header-title">购物清单</div>
+                                <button className="filter-btn">
+                                    <Icons.Filter />
+                                </button>
+                            </div>
+
+                            {Object.entries(categories).map(([category, items]) => (
+                                <div key={category} className="shopping-category">
+                                    <div className="category-header">{category}</div>
+                                    {items.map(item => (
+                                        <div key={item.id} className={`shopping-item ${checkedItems[item.id] ? 'checked' : ''}`}>
+                                            <div
+                                                className={`checkbox ${checkedItems[item.id] ? 'checked' : ''}`}
+                                                onClick={() => toggleItem(item.id)}
+                                            >
+                                                {checkedItems[item.id] && <Icons.Check />}
+                                            </div>
+                                            <div className="item-name">{item.name}</div>
+                                            <div className="item-qty">{item.qty}</div>
+                                        </div>
+                                    ))}
+                                </div>
+                            ))}
+
+                            <button className="complete-btn">全部购买完成</button>
+                        </div>
+                    </div>
+                    <TabBar currentPage={currentPage} navigate={navigate} />
+                </div>
+            );
+        };
+
+        // Page: Settings
+        const SettingsPage = ({ currentPage, navigate }) => {
+            if (currentPage !== 'settings') return null;
+
+            const settingsGroups = [
+                {
+                    items: [
+                        { icon: '👤', label: '个人信息', action: () => {} },
+                        { icon: '❤️', label: '口味偏好', action: () => {} },
+                        { icon: '⚠️', label: '过敏原设置', action: () => {} },
+                    ]
+                },
+                {
+                    items: [
+                        { icon: '🔔', label: '通知设置', action: () => {} },
+                        { icon: '☁️', label: '数据同步', action: () => {} },
+                        { icon: '🌙', label: '深色模式', action: () => {} },
+                    ]
+                },
+                {
+                    items: [
+                        { icon: 'ℹ️', label: '关于食光', action: () => {} },
+                        { icon: '❓', label: '帮助与反馈', action: () => {} },
+                        { icon: '📋', label: '用户协议', action: () => {} },
+                    ]
+                },
+            ];
+
+            return (
+                <div className="app-container">
+                    <div className="page-container">
+                        <div className="page-content settings-page">
+                            <div className="settings-title">设置</div>
+
+                            <div className="profile-card">
+                                <div className="profile-avatar" />
+                                <div className="profile-info">
+                                    <div className="profile-name">张小美</div>
+                                    <div className="profile-email">xiaomei@example.com</div>
+                                </div>
+                                <button className="profile-edit-btn">
+                                    <Icons.Edit />
+                                </button>
+                            </div>
+
+                            {settingsGroups.map((group, groupIdx) => (
+                                <div key={groupIdx} className="settings-group">
+                                    {group.items.map((item, itemIdx) => (
+                                        <div
+                                            key={itemIdx}
+                                            className="settings-item"
+                                            onClick={item.action}
+                                        >
+                                            <div className="settings-icon-box">{item.icon}</div>
+                                            <div className="settings-label">{item.label}</div>
+                                            <div className="settings-arrow">
+                                                <Icons.ChevronRight />
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                            ))}
+
+                            <button className="logout-btn" onClick={() => navigate('login')}>
+                                退出登录
+                            </button>
+                        </div>
+                    </div>
+                    <TabBar currentPage={currentPage} navigate={navigate} />
+                </div>
+            );
+        };
+
+        // Tab Bar Component
+        const TabBar = ({ currentPage, navigate }) => {
+            const tabs = [
+                { id: 'home', label: '首页', icon: Icons.House },
+                { id: 'recipes', label: '菜谱', icon: Icons.Utensils },
+                { id: 'add', label: '添加', icon: Icons.Plus, disabled: true },
+                { id: 'shopping-list', label: '清单', icon: Icons.ShoppingCart },
+                { id: 'settings', label: '设置', icon: Icons.Settings },
+            ];
+
+            return (
+                <div className="tab-bar">
+                    {tabs.map((tab) => (
+                        <button
+                            key={tab.id}
+                            className={`tab-item ${currentPage === tab.id ? 'active' : ''}`}
+                            onClick={() => !tab.disabled && navigate(tab.id)}
+                            style={{ opacity: tab.disabled ? 0.5 : 1, cursor: tab.disabled ? 'not-allowed' : 'pointer' }}
+                        >
+                            <div className="tab-icon">
+                                <tab.icon />
+                            </div>
+                            <div className="tab-label">{tab.label}</div>
+                        </button>
+                    ))}
+                </div>
+            );
+        };
+
+        // Main App Component
+        const App = () => {
+            return (
+                <Router>
+                    <LoginPage />
+                    <HomePage />
+                    <RecipeLibraryPage />
+                    <AIRecommendationsPage />
+                    <RecipeDetailPage />
+                    <ShoppingListPage />
+                    <SettingsPage />
+                </Router>
+            );
+        };
+
+        // Render the app
+        ReactDOM.render(<App />, document.getElementById('root'));
+    </script>
+</body>
+</html>
